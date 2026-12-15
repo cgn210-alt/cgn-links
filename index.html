@@ -359,12 +359,14 @@ function renderStats(){
   const total = all.reduce((n,s)=>n+s.links.length,0);
   document.getElementById("stats").innerHTML = `총 <b>${total}</b>개 링크 · <b>${all.length}</b>개 카테고리`;
 }
-function fmtDate(d){ return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}.`; }
+function fmtDate(d){ const p=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}.${p(d.getMonth()+1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+// 최종 수정: 저장한 시각(DATA.lastModified)과 사이트를 올린 시각(페이지 Last-Modified) 중 늦은 쪽
 function lastModifiedDate(){
-  if(DATA.lastModified){ const d=new Date(DATA.lastModified); if(!isNaN(d)) return d; }
-  const f=new Date(document.lastModified); return isNaN(f)?new Date():f;
+  const a=Date.parse(DATA.lastModified)||0;
+  let b=Date.parse(document.lastModified)||0; if(Math.abs(Date.now()-b)<10000) b=0; // 서버가 값을 안 주면 지금 시각이 들어오므로 버림
+  const t=Math.max(a,b); return t?new Date(t):null;
 }
-function renderDate(){ document.getElementById("footDate").textContent = fmtDate(lastModifiedDate()); }
+function renderDate(){ const d=lastModifiedDate(); document.getElementById("footDate").textContent = d ? "최종 수정 "+fmtDate(d) : ""; }
 function renderAll(){
   renderFav(); renderGroup("work","workWrap"); renderGroup("personal","personalWrap");
   renderChips(); renderStats(); renderDate(); if(window.setHdr) setHdr();
